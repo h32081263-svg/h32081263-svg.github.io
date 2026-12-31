@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { FSRSRating, VocabItem } from '../types/toeic';
 import { VOCAB_VISUALS, VocabVisual } from '../data/vocabVisuals';
+import { VOCAB_BY_ID } from '../data/vocabCatalog';
+import { buildSemanticVocabVisual } from '../data/vocabVisualEngine';
 
 export interface VocabGameProps {
   vocabPool: VocabItem[];
@@ -25,14 +27,18 @@ export interface VocabGameProps {
 }
 
 const FALLBACK_VISUAL: VocabVisual = {
-  svg: `<svg viewBox="0 0 320 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="16" fill="#eef2ff"/><circle cx="160" cy="82" r="36" fill="#6366f1" opacity="0.2"/><circle cx="160" cy="82" r="22" fill="#6366f1"/><path d="M150 82 l7 7 l14 -15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  svg: `<svg viewBox="0 0 320 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="16" fill="#eef2ff"/><circle cx="48" cy="36" r="46" fill="#818cf8" opacity="0.22"/><rect x="88" y="34" width="144" height="112" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="3.5"/><line x1="112" y1="68" x2="208" y2="68" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"/><line x1="112" y1="94" x2="196" y2="94" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/><line x1="112" y1="118" x2="176" y2="118" stroke="#10b981" stroke-width="5" stroke-linecap="round"/></svg>`,
   memoryHookVi: 'Gắn từ vựng với tình huống công sở thực tế để nhớ sâu hơn.',
   visualCue: 'Tình huống công sở TOEIC',
-  accentColor: '#6366f1',
+  accentColor: '#4f46e5',
 };
 
 export function getVisualForWord(id: string): VocabVisual {
-  return VOCAB_VISUALS[id] ?? FALLBACK_VISUAL;
+  const direct = VOCAB_VISUALS[id];
+  if (direct) return direct;
+  const item = VOCAB_BY_ID[id];
+  if (item) return buildSemanticVocabVisual(item);
+  return FALLBACK_VISUAL;
 }
 
 function speakWord(text: string, rate = 0.95, onStart?: () => void, onEnd?: () => void) {

@@ -217,7 +217,8 @@ export default defineConfig({
           }
           if (
             normalized.includes('/src/data/vocabBank') ||
-            normalized.includes('/src/data/vocabCatalog')
+            normalized.includes('/src/data/vocabCatalog') ||
+            normalized.includes('/src/data/vocabVisual')
           ) {
             return 'vocab-bank';
           }

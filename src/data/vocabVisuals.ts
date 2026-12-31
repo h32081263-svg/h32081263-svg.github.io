@@ -1,3 +1,6 @@
+import { VOCAB_VISUALS_PART1_A } from './vocabVisualsPart1A';
+import { VOCAB_VISUALS_PART1_B } from './vocabVisualsPart1B';
+
 export interface VocabVisual {
   svg: string;
   memoryHookVi: string;
@@ -1716,4 +1719,6 @@ export const VOCAB_VISUALS: Record<string, VocabVisual> = {
   ...VISUALS_01_30,
   ...VISUALS_31_60,
   ...VISUALS_61_90,
+  ...VOCAB_VISUALS_PART1_A,
+  ...VOCAB_VISUALS_PART1_B,
 };

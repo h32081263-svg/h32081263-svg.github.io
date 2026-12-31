@@ -6,6 +6,8 @@ import {
   loadBuiltInTestQuestions,
 } from '../data/questionCatalog';
 import { FULL_VOCAB_BANK, VOCAB_BY_WORD } from '../data/vocabCatalog';
+import { VOCAB_VISUALS } from '../data/vocabVisuals';
+import { buildSemanticVocabVisual } from '../data/vocabVisualEngine';
 import {
   CRASH_PLAN_24_DAYS,
   TRAP_COMPARISON_DRILLS,
@@ -190,6 +192,24 @@ describe('TOEIC 850+ Data & Engine Integrity', () => {
       expect(csvId).toMatch(/^V0\d{2}$/);
       expect(VOCAB_BY_WORD[csvWord]).toBeDefined();
     }
+
+    // Verify 100% of vocabulary items have a real SVG illustration (zero fallback checkmarks, zero <defs> ID collisions)
+    let handcraftedCount = 0;
+    let semanticCount = 0;
+    for (const item of FULL_VOCAB_BANK) {
+      const direct = VOCAB_VISUALS[item.id];
+      const visual = direct ?? buildSemanticVocabVisual(item);
+      if (direct) handcraftedCount++;
+      else semanticCount++;
+      expect(visual.svg).toContain('<svg');
+      expect(visual.svg).toContain('viewBox="0 0 320 180"');
+      expect(visual.svg).not.toContain('<defs');
+      expect(visual.visualCue.trim().length).toBeGreaterThan(2);
+      expect(visual.memoryHookVi.trim().length).toBeGreaterThan(10);
+      expect(visual.accentColor).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+    expect(handcraftedCount).toBeGreaterThanOrEqual(190);
+    expect(handcraftedCount + semanticCount).toBe(FULL_VOCAB_BANK.length);
   });
 
   it('verifies CRASH_PLAN_24_DAYS has 24 sequential days (~240m/day micro-sessions) and TRAP_COMPARISON_DRILLS is populated', () => {
